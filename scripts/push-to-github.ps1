@@ -1,10 +1,12 @@
 param(
-    [string]$RepoUrl = "https://github.com/Eddie566655/zhicai-releases-.git",
+    [string]$RepoUrl = "https://Eddie566655@github.com/Eddie566655/zhicai-releases-.git",
     [string]$Branch = "main",
     [string]$Proxy = ""
 )
 
 $ErrorActionPreference = "Stop"
+
+git config --local credential.useHttpPath true
 
 $existingOrigin = git remote | Where-Object { $_ -eq "origin" }
 if ($existingOrigin) {
