@@ -8,10 +8,10 @@
 
 | 渠道 | 说明 | 清单地址 (`update.json`) |
 | :--- | :--- | :--- |
-| **personal**（推荐自用） | 个人自用直发通道，签名与现存 vivo 版本兼容 | `https://raw.githubusercontent.com/chenhaolin637/zhicai-releases/main/channels/personal/update.json` |
-| **beta**（候选测试） | RC / Beta 候选测试通道 | `https://raw.githubusercontent.com/chenhaolin637/zhicai-releases/main/channels/beta/update.json` |
-| **default**（根目录别名） | 等同 `personal` 通道 | `https://raw.githubusercontent.com/chenhaolin637/zhicai-releases/main/update.json` |
-| **stable**（稳定版） | 仅在真机完整验收后发布，拒绝 RC/Beta | `https://raw.githubusercontent.com/chenhaolin637/zhicai-releases/main/channels/stable/update.json`（待首个稳定版发布） |
+| **personal**（推荐自用） | 个人自用直发通道，签名与现存 vivo 版本兼容 | `https://raw.githubusercontent.com/Eddie566655/zhicai-releases-/main/channels/personal/update.json` |
+| **beta**（候选测试） | RC / Beta 候选测试通道 | `https://raw.githubusercontent.com/Eddie566655/zhicai-releases-/main/channels/beta/update.json` |
+| **default**（根目录别名） | 等同 `personal` 通道 | `https://raw.githubusercontent.com/Eddie566655/zhicai-releases-/main/update.json` |
+| **stable**（稳定版） | 仅在真机完整验收后发布，拒绝 RC/Beta | `https://raw.githubusercontent.com/Eddie566655/zhicai-releases-/main/channels/stable/update.json`（待首个稳定版发布） |
 
 ## 仓库目录结构
 
@@ -36,10 +36,10 @@ zhicai-releases/
 
 ## 首次上传到 GitHub 步骤
 
-1. 在 GitHub 上新建仓库 `chenhaolin637/zhicai-releases`（建议先设为 **Public** 以便手机端免 Token 直接访问 `raw.githubusercontent.com` 与 Release 下载；如需 Private 请参见 `SECURITY.md`）。
+1. 在 GitHub 上新建仓库 `Eddie566655/zhicai-releases-`（建议先设为 **Public** 以便手机端免 Token 直接访问 `raw.githubusercontent.com` 与 Release 下载；如需 Private 请参见 `SECURITY.md`）。
 2. 在本目录运行推送脚本（或手动执行 `git remote add origin ... && git push -u origin main --tags`）：
    ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts/push-to-github.ps1 -RepoUrl "https://github.com/chenhaolin637/zhicai-releases.git"
+   powershell -ExecutionPolicy Bypass -File scripts/push-to-github.ps1 -RepoUrl "https://github.com/Eddie566655/zhicai-releases-.git"
    ```
 3. 在 GitHub 仓库页面进入 **Releases → Draft a new release**：
    - Tag 选择 `v3.0.4-rc1`

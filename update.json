@@ -7,7 +7,7 @@
   "minSdk": 26,
   "channel": "personal",
   "publishedAt": "2026-12-10T06:45:06Z",
-  "downloadUrl": "https://github.com/chenhaolin637/zhicai-releases/releases/download/v3.0.4-rc1/ZhiCai-v3.0.4-rc1-personal.apk",
+  "downloadUrl": "https://github.com/Eddie566655/zhicai-releases-/releases/download/v3.0.4-rc1/ZhiCai-v3.0.4-rc1-personal.apk",
   "fileSizeBytes": 68244365,
   "sha256": "82e71d740df38750f997918565f984702dad14c5ce8c936c1c2187e7d3df9946",
   "releaseNotes": "1. 新增应用内 OTA 在线版本检查、安全下载、SHA-256 与签名兼容校验及覆盖安装。\n2. 包含 ZC-011 应用内自助诊断中心与脱敏报告导出。\n3. 包含真实微信 XLSX 账单深度兼容修复与多来源联合对账边界加固。\n4. 覆盖安装完整保留本地账本、DataStore、Keystore 与 AI 配置。",

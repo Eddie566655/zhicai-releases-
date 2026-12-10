@@ -1,6 +1,5 @@
 param(
-    [Parameter(Mandatory = $true)]
-    [string]$RepoUrl,
+    [string]$RepoUrl = "https://github.com/Eddie566655/zhicai-releases-.git",
     [string]$Branch = "main"
 )
 
