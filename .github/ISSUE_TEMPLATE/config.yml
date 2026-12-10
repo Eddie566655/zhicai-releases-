@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 隐私政策与数据保护声明
+    url: https://github.com/Eddie566655/zhicai-releases-/blob/main/PRIVACY.md
+    about: 了解知财本地优先数据存储与脱敏边界
+  - name: OTA 安全与漏洞策略
+    url: https://github.com/Eddie566655/zhicai-releases-/blob/main/SECURITY.md
+    about: 查看客户端 8 层安全校验链与私钥保护红线

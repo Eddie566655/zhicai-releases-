@@ -1,0 +1,20 @@
+name: 功能建议与体验优化 (Feature Request)
+description: 提交知财使用体验改进或新功能建议
+title: "[Enhancement] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 使用场景与痛点
+      description: 描述您希望解决的个人财务管理场景（请勿包含真实个人敏感财务数据）
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望方案
+      description: 描述您期望的交互或功能表现
+    validations:
+      required: true

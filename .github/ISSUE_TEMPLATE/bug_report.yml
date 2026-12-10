@@ -1,0 +1,78 @@
+name: 问题反馈 (Bug Report)
+description: 反馈闪退、记账/账单导入异常或 OTA 更新问题（严禁提交个人财务隐私）
+title: "[Bug] "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **隐私与安全警告（必读）**
+        > 本仓库为公开仓库！**严禁**在此提交真实财务数据、完整银行/微信/支付宝账单、`.fclb` 备份、API Key、代理令牌或未经脱敏的诊断文件。
+        > 如需附带诊断信息，请先在 App 内「我的 → 帮助与诊断」预览并确认已完成脱敏，仅摘录错误码、异常类型与执行阶段。
+
+  - type: input
+    id: version
+    attributes:
+      label: 应用版本与构建渠道
+      description: 可在「我的 → 关于知财」查看
+      placeholder: "例如：v3.0.4-rc1 (versionCode 13) / personal"
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: 设备型号与 Android 版本
+      placeholder: "例如：vivo X100 / OriginOS / Android 15"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: module
+    attributes:
+      label: 问题所属模块
+      options:
+        - OTA 在线更新与安装
+        - 记账与财务核算
+        - 多来源账单导入与去重
+        - AI 对话/语音/OCR 记账
+        - 预算/固定支出/报销/债务
+        - 自助诊断中心
+        - 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤
+      description: 请描述触发问题的操作步骤（请勿包含真实金额、姓名或账户号）
+      placeholder: |
+        1. 打开页面 ...
+        2. 点击 ...
+        3. 出现异常 ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_actual
+    attributes:
+      label: 预期结果 vs 实际结果
+      placeholder: "预期：...\n实际：..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: diag_summary
+    attributes:
+      label: 脱敏错误码 / 诊断摘要（可选）
+      description: 仅粘贴错误码、异常类名、执行阶段或 traceId，严禁粘贴原始账单与密钥
+      placeholder: "例如：errorCode=SHA256_MISMATCH, stage=VERIFY"
+
+  - type: checkboxes
+    id: privacy_confirm
+    attributes:
+      label: 隐私自查确认
+      options:
+        - label: 我已确认本 Issue 不包含真实个人财务账本、完整账单、API Key、令牌或未脱敏敏感信息。
+          required: true

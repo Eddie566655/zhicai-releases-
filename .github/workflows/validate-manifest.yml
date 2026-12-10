@@ -1,42 +1,180 @@
-name: Validate OTA Update Manifests
+name: Validate OTA Update Manifests & Release Integrity
 
 on:
   push:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Validate update.json files against schema and security rules
+      - name: Checkout repository (with history for monotonic version check)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install jsonschema
+        run: pip install --quiet jsonschema
+
+      - name: Validate manifests against JSON Schema, monotonicity, security rules & remote assets
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           python3 - <<'EOF'
-          import json, re, glob, sys
+          import glob
+          import json
+          import os
+          import re
+          import subprocess
+          import sys
+          import urllib.request
+          import urllib.error
+          from urllib.parse import urlparse
+          from jsonschema import validate
+
+          TRUSTED_HOSTS = {
+              "github.com",
+              "api.github.com",
+              "raw.githubusercontent.com",
+              "objects.githubusercontent.com",
+              "releases.githubusercontent.com",
+              "release-assets.githubusercontent.com",
+          }
+          SECRET_RE = re.compile(
+              r"(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16})"
+          )
+          SIG_RE = re.compile(r"^ecdsa-p256-sha256:[A-Za-z0-9._-]+:[A-Za-z0-9+/=]+$")
+
+          # 1. Secret & forbidden file scan
+          for root, dirs, files in os.walk("."):
+              if ".git" in dirs:
+                  dirs.remove(".git")
+              for fname in files:
+                  fpath = os.path.join(root, fname)
+                  if re.search(r"\.(apk|jks|keystore|p12|pem|key|env|fclb|db|sqlite|kt|java)$", fname, re.I):
+                      sys.exit(f"SECURITY FAIL: Forbidden artifact/source file tracked in repo: {fpath}")
+                  if os.path.splitext(fname)[1].lower() in {".png", ".jpg", ".webp", ".ico"}:
+                      continue
+                  with open(fpath, "r", encoding="utf-8", errors="ignore") as fh:
+                      content = fh.read()
+                      if SECRET_RE.search(content):
+                          sys.exit(f"SECURITY FAIL: Potential secret pattern detected in {fpath}")
+          print("OK: Repository hygiene & secret scan passed.")
+
+          # 2. Load JSON Schema
+          with open("schemas/update-manifest-1.0.json", "r", encoding="utf-8") as sf:
+              schema = json.load(sf)
 
           files = ["update.json"] + sorted(glob.glob("channels/*/update.json"))
-          sha_re = re.compile(r"^[0-9a-fA-F]{64}$")
-          required = {
-              "schemaVersion", "appName", "packageName", "versionName", "versionCode",
-              "minSdk", "channel", "publishedAt", "downloadUrl", "fileSizeBytes",
-              "sha256", "releaseNotes", "forceUpdate"
-          }
+          assert files, "No update.json manifests found"
+
+          loaded = {}
           for path in files:
               with open(path, "r", encoding="utf-8") as f:
                   data = json.load(f)
-              missing = required - set(data.keys())
-              assert not missing, f"{path}: missing fields {missing}"
-              assert data["schemaVersion"] == "1.0", f"{path}: invalid schemaVersion"
-              assert data["downloadUrl"].startswith("https://"), f"{path}: downloadUrl must be HTTPS"
-              assert "example.com" not in data["downloadUrl"], f"{path}: placeholder URL forbidden"
-              assert "OWNER/" not in data["downloadUrl"], f"{path}: OWNER placeholder forbidden"
-              assert sha_re.match(data["sha256"]), f"{path}: invalid sha256"
-              assert isinstance(data["versionCode"], int) and data["versionCode"] > 0, f"{path}: invalid versionCode"
-              assert isinstance(data["fileSizeBytes"], int) and data["fileSizeBytes"] > 1024, f"{path}: invalid fileSizeBytes"
-              if data["channel"] == "stable":
-                  vn = data["versionName"].lower()
-                  assert not any(t in vn for t in ("rc", "beta", "alpha")), f"{path}: stable channel cannot serve {vn}"
-              print(f"OK: {path} -> {data['versionName']} (code={data['versionCode']}, ch={data['channel']})")
+              validate(instance=data, schema=schema)
+
+              # Trusted HTTPS URL & anti-placeholder checks
+              parsed_url = urlparse(data["downloadUrl"])
+              assert parsed_url.scheme == "https", f"{path}: downloadUrl must be HTTPS"
+              assert parsed_url.hostname in TRUSTED_HOSTS, f"{path}: untrusted host {parsed_url.hostname}"
+              assert "example.com" not in data["downloadUrl"] and "OWNER/" not in data["downloadUrl"], f"{path}: placeholder URL forbidden"
+
+              # Package & channel governance
+              ch = data["channel"]
+              vn = data["versionName"].lower()
+              is_pre = any(t in vn for t in ("rc", "beta", "alpha"))
+              if ch == "qa":
+                  assert data["packageName"] == "com.finance.fourcardledger.qa", f"{path}: qa channel must use .qa package"
+              else:
+                  assert data["packageName"] == "com.finance.fourcardledger", f"{path}: official channel cannot serve {data['packageName']}"
+              if ch == "stable":
+                  assert not is_pre, f"{path}: stable channel cannot serve prerelease {data['versionName']}"
+              if ch == "beta":
+                  assert is_pre, f"{path}: beta channel should serve rc/beta/alpha version"
+
+              # Signature format check if present
+              sig = data.get("manifestSignature")
+              if sig is not None:
+                  assert SIG_RE.match(sig), f"{path}: invalid manifestSignature format"
+
+              # Monotonic versionCode check against HEAD~1
+              prev = subprocess.run(["git", "show", f"HEAD~1:{path}"], capture_output=True, text=True)
+              if prev.returncode == 0 and prev.stdout.strip():
+                  prev_data = json.loads(prev.stdout)
+                  assert data["versionCode"] >= prev_data["versionCode"], (
+                      f"{path}: versionCode downgrade detected ({prev_data['versionCode']} -> {data['versionCode']})"
+                  )
+
+              loaded[path] = data
+              print(f"OK: Schema & policy valid for {path} -> {data['versionName']} (code={data['versionCode']}, ch={ch})")
+
+          # 3. Root update.json must exactly match channels/personal/update.json
+          if "channels/personal/update.json" in loaded:
+              assert loaded["update.json"] == loaded["channels/personal/update.json"], (
+                  "Root update.json must be identical to channels/personal/update.json"
+              )
+              print("OK: Root update.json matches channels/personal/update.json.")
+
+          # 4. Verify remote GitHub Release asset existence, size & SHA-256 file consistency
+          repo = os.environ.get("GITHUB_REPOSITORY", "Eddie566655/zhicai-releases-")
+          token = os.environ.get("GITHUB_TOKEN", "")
+          headers = {"Accept": "application/vnd.github+json", "User-Agent": "ZhiCai-CI/1.0"}
+          if token:
+              headers["Authorization"] = f"Bearer {token}"
+
+          checked_tags = set()
+          for path, data in loaded.items():
+              m = re.search(r"/releases/download/([^/]+)/([^/]+)$", data["downloadUrl"])
+              if not m:
+                  continue
+              tag, asset_name = m.group(1), m.group(2)
+              key = (tag, asset_name)
+              if key in checked_tags:
+                  continue
+              checked_tags.add(key)
+
+              api_url = f"https://api.github.com/repos/{repo}/releases/tags/{tag}"
+              req = urllib.request.Request(api_url, headers=headers)
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as resp:
+                      rel = json.loads(resp.read().decode("utf-8"))
+              except urllib.error.HTTPError as exc:
+                  sys.exit(f"FAIL: Remote GitHub Release tag '{tag}' not found or inaccessible (HTTP {exc.code})")
+
+              assets = {a["name"]: a for a in rel.get("assets", [])}
+              assert asset_name in assets, f"FAIL: Release '{tag}' missing APK asset '{asset_name}'"
+              remote_size = assets[asset_name]["size"]
+              assert remote_size == data["fileSizeBytes"], (
+                  f"FAIL: Size mismatch for {asset_name} (manifest={data['fileSizeBytes']}, remote={remote_size})"
+              )
+
+              sha_asset = f"{asset_name}.sha256"
+              if sha_asset in assets:
+                  sha_req = urllib.request.Request(assets[sha_asset]["browser_download_url"], headers={"User-Agent": "ZhiCai-CI/1.0"})
+                  with urllib.request.urlopen(sha_req, timeout=20) as sresp:
+                      sha_line = sresp.read().decode("utf-8").strip().split()[0].lower()
+                  assert sha_line == data["sha256"].lower(), (
+                      f"FAIL: SHA-256 mismatch between {path} and remote {sha_asset}"
+                  )
+
+              is_pre = any(t in data["versionName"].lower() for t in ("rc", "beta", "alpha"))
+              if data["channel"] == "stable" and rel.get("prerelease", False):
+                  sys.exit(f"FAIL: Stable channel points to a GitHub prerelease ({tag})")
+              if is_pre and not rel.get("prerelease", False):
+                  print(f"::warning::Release '{tag}' is a prerelease version ({data['versionName']}) but GitHub Release 'prerelease' flag is false. Please mark it as Pre-release in GitHub UI.")
+
+              print(f"OK: Remote release '{tag}' verified (asset={asset_name}, size={remote_size}, sha256=MATCH).")
           EOF

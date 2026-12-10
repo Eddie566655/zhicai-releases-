@@ -12,3 +12,7 @@ keystore.properties
 # OS / Editor
 .DS_Store
 Thumbs.db
+
+# Local unreleased drafts
+releases/*/update.*.draft.json
+releases/v3.0.4-rc2/
