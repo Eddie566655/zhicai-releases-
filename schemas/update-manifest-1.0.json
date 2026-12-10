@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zhicai.local/schemas/update-manifest-1.0.json",
+  "title": "ZhiCai OTA Update Manifest Schema v1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "appName",
+    "packageName",
+    "versionName",
+    "versionCode",
+    "minSdk",
+    "channel",
+    "publishedAt",
+    "downloadUrl",
+    "fileSizeBytes",
+    "sha256",
+    "releaseNotes",
+    "forceUpdate"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "string", "enum": ["1.0"] },
+    "appName": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "packageName": { "type": "string", "pattern": "^com\\.finance\\.fourcardledger(\\.qa)?$" },
+    "versionName": { "type": "string", "minLength": 1, "maxLength": 32 },
+    "versionCode": { "type": "integer", "minimum": 1 },
+    "minSdk": { "type": "integer", "minimum": 26, "maximum": 99 },
+    "channel": { "type": "string", "enum": ["personal", "qa", "beta", "stable", "store"] },
+    "publishedAt": { "type": "string", "maxLength": 40 },
+    "downloadUrl": { "type": "string", "pattern": "^https://" },
+    "fileSizeBytes": { "type": "integer", "minimum": 1024 },
+    "sha256": { "type": "string", "pattern": "^[0-9a-fA-F]{64}$" },
+    "releaseNotes": { "type": "string", "maxLength": 4000 },
+    "forceUpdate": { "type": "boolean" },
+    "manifestSignature": { "type": ["string", "null"], "maxLength": 512 }
+  }
+}

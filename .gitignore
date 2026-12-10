@@ -1,0 +1,14 @@
+# Binary APKs are uploaded to GitHub Releases Assets, never committed to Git history
+*.apk
+releases/*/upload-assets/
+
+# Signing keys & local secrets
+*.jks
+*.keystore
+keystore.properties
+.env
+*.fclb
+
+# OS / Editor
+.DS_Store
+Thumbs.db

@@ -1,0 +1,42 @@
+name: Validate OTA Update Manifests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate update.json files against schema and security rules
+        run: |
+          python3 - <<'EOF'
+          import json, re, glob, sys
+
+          files = ["update.json"] + sorted(glob.glob("channels/*/update.json"))
+          sha_re = re.compile(r"^[0-9a-fA-F]{64}$")
+          required = {
+              "schemaVersion", "appName", "packageName", "versionName", "versionCode",
+              "minSdk", "channel", "publishedAt", "downloadUrl", "fileSizeBytes",
+              "sha256", "releaseNotes", "forceUpdate"
+          }
+          for path in files:
+              with open(path, "r", encoding="utf-8") as f:
+                  data = json.load(f)
+              missing = required - set(data.keys())
+              assert not missing, f"{path}: missing fields {missing}"
+              assert data["schemaVersion"] == "1.0", f"{path}: invalid schemaVersion"
+              assert data["downloadUrl"].startswith("https://"), f"{path}: downloadUrl must be HTTPS"
+              assert "example.com" not in data["downloadUrl"], f"{path}: placeholder URL forbidden"
+              assert "OWNER/" not in data["downloadUrl"], f"{path}: OWNER placeholder forbidden"
+              assert sha_re.match(data["sha256"]), f"{path}: invalid sha256"
+              assert isinstance(data["versionCode"], int) and data["versionCode"] > 0, f"{path}: invalid versionCode"
+              assert isinstance(data["fileSizeBytes"], int) and data["fileSizeBytes"] > 1024, f"{path}: invalid fileSizeBytes"
+              if data["channel"] == "stable":
+                  vn = data["versionName"].lower()
+                  assert not any(t in vn for t in ("rc", "beta", "alpha")), f"{path}: stable channel cannot serve {vn}"
+              print(f"OK: {path} -> {data['versionName']} (code={data['versionCode']}, ch={data['channel']})")
+          EOF
