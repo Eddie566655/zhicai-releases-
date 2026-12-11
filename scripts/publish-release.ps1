@@ -255,13 +255,14 @@ $stagedApk = Join-Path $uploadAssetsDir $apkFileName
 $stagedSha = Join-Path $releaseDir $shaFileName
 $stagedNotes = Join-Path $releaseDir "RELEASE_NOTES.md"
 Copy-Item -LiteralPath $ApkPath -Destination $stagedApk -Force
-"$sha256  $apkFileName" | Set-Content -LiteralPath $stagedSha -Encoding UTF8 -NoNewline
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+[System.IO.File]::WriteAllText($stagedSha, "$sha256  $apkFileName", $utf8NoBom)
 if (-not (Test-Path -LiteralPath $stagedNotes)) {
-    $notesContent | Set-Content -LiteralPath $stagedNotes -Encoding UTF8
+    [System.IO.File]::WriteAllText($stagedNotes, $notesContent, $utf8NoBom)
 }
 $manifestJson = ($manifestObj | ConvertTo-Json -Depth 4)
 $stagedManifest = Join-Path $releaseDir "update.$Channel.draft.json"
-$manifestJson | Set-Content -LiteralPath $stagedManifest -Encoding UTF8
+[System.IO.File]::WriteAllText($stagedManifest, $manifestJson, $utf8NoBom)
 Write-Output "Staged local release draft in: $releaseDir"
 
 if ($Mode -eq "Prepare" -or -not $AuthorizePublish) {
@@ -330,11 +331,11 @@ Write-Output "Remote asset verified: $($remoteApk.name) ($($remoteApk.size) byte
 & gh release edit $tagName --repo $GitHubRepo --draft=false
 if ($LASTEXITCODE -ne 0) { throw "Failed to publish draft release $tagName" }
 
-# Finally update channel manifest (and root update.json if personal)
+# Finally update channel manifest (and root update.json if personal) using UTF-8 without BOM
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $channelManifestPath) | Out-Null
-$manifestJson | Set-Content -LiteralPath $channelManifestPath -Encoding UTF8
+[System.IO.File]::WriteAllText($channelManifestPath, $manifestJson, $utf8NoBom)
 if ($Channel -eq "personal") {
-    $manifestJson | Set-Content -LiteralPath (Join-Path $ReleaseRepoDir "update.json") -Encoding UTF8
+    [System.IO.File]::WriteAllText((Join-Path $ReleaseRepoDir "update.json"), $manifestJson, $utf8NoBom)
 }
 
 Write-Output "Published $tagName and updated $channelManifestRel. Review 'git diff' in $ReleaseRepoDir and push 'main' + tag '$tagName'."
