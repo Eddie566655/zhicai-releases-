@@ -299,8 +299,12 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 # Check if tag already exists on GitHub Releases (never overwrite historical APKs)
+$prevEap = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
 $existingRel = & gh release view $tagName --repo $GitHubRepo --json tagName,assets 2>$null
-if ($LASTEXITCODE -eq 0 -and $existingRel) {
+$existingExit = $LASTEXITCODE
+$ErrorActionPreference = $prevEap
+if ($existingExit -eq 0 -and $existingRel) {
     $relData = $existingRel | ConvertFrom-Json
     if ($relData.assets | Where-Object { $_.name -eq $apkFileName }) {
         throw "IMMUTABILITY GUARD: Release '$tagName' already contains '$apkFileName'. Never overwrite historical published APKs; bump versionCode/versionName instead."

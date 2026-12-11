@@ -1,16 +1,16 @@
-{
-  "schemaVersion": "1.0",
-  "appName": "知财",
-  "packageName": "com.finance.fourcardledger",
-  "versionName": "3.0.4-rc1",
-  "versionCode": 13,
-  "minSdk": 26,
-  "channel": "personal",
-  "publishedAt": "2026-12-10T06:45:06Z",
-  "downloadUrl": "https://github.com/Eddie566655/zhicai-releases-/releases/download/v3.0.4-rc1/ZhiCai-v3.0.4-rc1-personal.apk",
-  "fileSizeBytes": 68244365,
-  "sha256": "82e71d740df38750f997918565f984702dad14c5ce8c936c1c2187e7d3df9946",
-  "releaseNotes": "1. 新增应用内 OTA 在线版本检查、安全下载、SHA-256 与签名兼容校验及覆盖安装。\n2. 包含 ZC-011 应用内自助诊断中心与脱敏报告导出。\n3. 包含真实微信 XLSX 账单深度兼容修复与多来源联合对账边界加固。\n4. 覆盖安装完整保留本地账本、DataStore、Keystore 与 AI 配置。",
-  "forceUpdate": false,
-  "manifestSignature": null
+﻿{
+    "schemaVersion":  "1.0",
+    "appName":  "知财",
+    "packageName":  "com.finance.fourcardledger",
+    "versionName":  "3.0.4-rc2",
+    "versionCode":  14,
+    "minSdk":  26,
+    "channel":  "personal",
+    "publishedAt":  "2026-12-11T01:51:55Z",
+    "downloadUrl":  "https://github.com/Eddie566655/zhicai-releases-/releases/download/v3.0.4-rc2/ZhiCai-v3.0.4-rc2-personal.apk",
+    "fileSizeBytes":  68981925,
+    "sha256":  "1bd6cd74e7817e7beeea85dcd642dc3029e6dd0d172bcc403f42d8ad8f8da5ce",
+    "releaseNotes":  "# 知财 ZhiCai v3.0.4-rc2 (Personal OTA Candidate)\n\n- **版本号**：`3.0.4-rc2` (`versionCode: 14`)\n- **适用渠道**：`personal`（个人自用直发，支持从 `v3.0.4-rc1` 原地 OTA 覆盖升级，保留全部本地账本、DataStore 与 Android Keystore AI 配置）\n\n## 本次修复与安全加固\n\n1. **OTA 安全加固**：\n   - 新增 ECDSA P-256 + SHA-256 清单数字签名校验器（`ManifestSignatureVerifier`），支持 `keyId` 密钥轮换与分阶段灰度启用。\n   - 升级清单拉取与 APK 下载为**全重定向链逐跳白名单校验**，完整兼容 GitHub Release CDN (`release-assets.githubusercontent.com`)。\n   - 提升移动网络下 OTA 检查超时容忍度（25s/30s）并增加 1 次自动超时重试。\n2. **vivo 诊断报告 `RPT-7B0404A2` 修复**：\n   - 修复已填写 HTTPS 代理地址并测试通过后，仍可能因遗留 `enabled=false` 提示「AI 代理未启用」的问题。\n   - 增强多账户口语流水拆分：支持 `9块9` / `9块9毛5` 等阿拉伯元角分金额、识别「从建行卡倒了84块钱到工行卡」为内部转账，并对汇总首句自动去重。\n   - 修复诊断中心 `DiagnosticRecorder` 版本号硬编码为 `3.0.3-rc1` 的问题，改为动态读取 `BuildConfig`。\n3. **资产页债务归属修复 (`ZC-012`)**：\n   - 编辑已有债务时始终展示「归属账户」选择器并持久化 `accountId`，资产页同步展示归属账户与债权方，方便修正债务关联账户（如改为工行卡）。\n\n## 完整性校验\n请核对随本 Release 附带的 `ZhiCai-v3.0.4-rc2-personal.apk.sha256` 文件；通过应用内 OTA 升级时，客户端将自动校验文件大小、SHA-256、包名、版本递增及签名兼容性。",
+    "forceUpdate":  false,
+    "manifestSignature":  null
 }
