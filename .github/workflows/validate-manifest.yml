@@ -113,7 +113,7 @@ jobs:
               # Monotonic versionCode check against HEAD~1
               prev = subprocess.run(["git", "show", f"HEAD~1:{path}"], capture_output=True, text=True)
               if prev.returncode == 0 and prev.stdout.strip():
-                  prev_data = json.loads(prev.stdout)
+                  prev_data = json.loads(prev.stdout.lstrip("\ufeff"))
                   assert data["versionCode"] >= prev_data["versionCode"], (
                       f"{path}: versionCode downgrade detected ({prev_data['versionCode']} -> {data['versionCode']})"
                   )
