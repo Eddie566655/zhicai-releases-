@@ -271,8 +271,27 @@ if ($Mode -eq "Prepare" -or -not $AuthorizePublish) {
 
 # 8-12. Publish via authenticated GitHub CLI (never overwrite existing release assets)
 Write-Step "8-12. Publishing via GitHub CLI (gh)"
-if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
+$ghCmd = Get-Command gh -ErrorAction SilentlyContinue
+if (-not $ghCmd) {
+    foreach ($candidate in @("C:\Program Files\GitHub CLI\gh.exe", "$env:LOCALAPPDATA\Programs\GitHub CLI\gh.exe")) {
+        if (Test-Path $candidate) {
+            $env:PATH = "$(Split-Path $candidate);$env:PATH"
+            $ghCmd = Get-Command gh -ErrorAction SilentlyContinue
+            break
+        }
+    }
+}
+if (-not $ghCmd) {
     throw "GitHub CLI (gh) is not installed. Install via 'winget install GitHub.cli' and run 'gh auth login'."
+}
+if (-not $env:HTTPS_PROXY) {
+    $reg = Get-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings" -ErrorAction SilentlyContinue
+    if ($reg -and $reg.ProxyEnable -eq 1 -and $reg.ProxyServer) {
+        $sysProxy = $reg.ProxyServer
+        if ($sysProxy -notmatch "^https?://") { $sysProxy = "http://$sysProxy" }
+        $env:HTTPS_PROXY = $sysProxy
+        $env:HTTP_PROXY = $sysProxy
+    }
 }
 & gh auth status
 if ($LASTEXITCODE -ne 0) {
