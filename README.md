@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Eddie566655/zhicai-releases-/releases/tag/v3.4.0-rc1">最新测试版 v3.4.0-rc1</a> ·
+  <a href="https://github.com/Eddie566655/zhicai-releases-/releases/tag/v3.4.0-rc2">最新测试版 v3.4.0-rc2</a> ·
   <a href="CHANGELOG.md">更新日志</a> ·
   <a href="docs/USER_GUIDE.md">使用指南</a> ·
   <a href="PRIVACY.md">隐私政策</a> ·
@@ -49,12 +49,12 @@
 | 渠道 | 当前版本 | 适用人群 | 下载与清单地址 |
 | :--- | :--- | :--- | :--- |
 | **稳定版 (`stable`)** | *待首个正式版验收发布* | 追求长期稳定的正式用户 | 验收完成后发布至 `channels/stable/update.json`（绝不下发 RC/Beta） |
-| **个人直发版 (`personal`)** | **v3.4.0-rc1** (`versionCode: 32`) | 个人自用 / 抢先体验 OTA | [下载 APK](https://github.com/Eddie566655/zhicai-releases-/releases/download/v3.4.0-rc1/ZhiCai-v3.4.0-rc1-personal.apk) · [SHA-256](https://github.com/Eddie566655/zhicai-releases-/releases/download/v3.4.0-rc1/ZhiCai-v3.4.0-rc1-personal.apk.sha256) |
+| **个人直发版 (`personal`)** | **v3.4.0-rc2** (`versionCode: 33`) | 个人自用 / 抢先体验 OTA | [下载 APK](https://github.com/Eddie566655/zhicai-releases-/releases/download/v3.4.0-rc2/ZhiCai-v3.4.0-rc2-personal.apk) · [SHA-256](https://github.com/Eddie566655/zhicai-releases-/releases/download/v3.4.0-rc2/ZhiCai-v3.4.0-rc2-personal.apk.sha256) |
 | **候选测试版 (`beta`)** | **v3.0.4-rc1** (`versionCode: 13`) | 参与 RC/Beta 测试验收 | [GitHub Pre-release 页面](https://github.com/Eddie566655/zhicai-releases-/releases/tag/v3.0.4-rc1) |
 
 ### 应用内 OTA 清单地址 (Endpoints)
 
-在知财 App 中进入 **我的 → 关于知财 → 检查更新**，配置对应渠道的 HTTPS 清单地址：
+在知财 App 中进入 **我的 → 关于知财 → 在线更新与版本检查**，配置对应渠道的 HTTPS 清单地址：
 
 - **personal（推荐自用）**：`https://raw.githubusercontent.com/Eddie566655/zhicai-releases-/main/channels/personal/update.json`
 - **beta（候选测试）**：`https://raw.githubusercontent.com/Eddie566655/zhicai-releases-/main/channels/beta/update.json`
