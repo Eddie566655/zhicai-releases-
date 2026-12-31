@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Eddie566655/zhicai-releases-/releases/tag/v3.2.0-rc4">最新测试版 v3.2.0-rc4</a> ·
+  <a href="https://github.com/Eddie566655/zhicai-releases-/releases/tag/v3.3.0-rc1">最新测试版 v3.3.0-rc1</a> ·
   <a href="CHANGELOG.md">更新日志</a> ·
   <a href="docs/USER_GUIDE.md">使用指南</a> ·
   <a href="PRIVACY.md">隐私政策</a> ·
@@ -28,7 +28,7 @@
 - **多来源账单联合导入与去重**：支持微信（CSV/XLSX）、支付宝、银行与信用卡账单联合导入、跨来源匹配与防重入账，完整保护历史流水。
 - **AI 受控记账（L1–L4）**：支持文字/语音/离线中文 OCR 解析，所有入账变更均经本地草稿与用户明确确认后原子落库。
 - **应用内自助诊断中心**：内置脱敏诊断与一键报告导出，不依赖 ADB 或开发者模式即可高效排查问题。
-- **安全 OTA 在线更新**：客户端强制校验 HTTPS 白名单、精确文件大小、SHA-256、包名一致、`versionCode` 严格递增、签名兼容及 ECDSA P-256 清单数字签名协议。
+- **安全 OTA 在线更新**：客户端校验 HTTPS 地址、文件大小、SHA-256、包名、递增版本号及 APK 签名兼容性。当前个人版更新清单未加独立数字签名。
 
 ---
 
@@ -49,7 +49,7 @@
 | 渠道 | 当前版本 | 适用人群 | 下载与清单地址 |
 | :--- | :--- | :--- | :--- |
 | **稳定版 (`stable`)** | *待首个正式版验收发布* | 追求长期稳定的正式用户 | 验收完成后发布至 `channels/stable/update.json`（绝不下发 RC/Beta） |
-| **个人直发版 (`personal`)** | **v3.2.0-rc4** (`versionCode: 30`) | 个人自用 / 抢先体验 OTA | [下载 APK](https://github.com/Eddie566655/zhicai-releases-/releases/download/v3.2.0-rc4/ZhiCai-v3.2.0-rc4-personal.apk) · [SHA-256](https://github.com/Eddie566655/zhicai-releases-/releases/download/v3.2.0-rc4/ZhiCai-v3.2.0-rc4-personal.apk.sha256) |
+| **个人直发版 (`personal`)** | **v3.3.0-rc1** (`versionCode: 31`) | 个人自用 / 抢先体验 OTA | [下载 APK](https://github.com/Eddie566655/zhicai-releases-/releases/download/v3.3.0-rc1/ZhiCai-v3.3.0-rc1-personal.apk) · [SHA-256](https://github.com/Eddie566655/zhicai-releases-/releases/download/v3.3.0-rc1/ZhiCai-v3.3.0-rc1-personal.apk.sha256) |
 | **候选测试版 (`beta`)** | **v3.0.4-rc1** (`versionCode: 13`) | 参与 RC/Beta 测试验收 | [GitHub Pre-release 页面](https://github.com/Eddie566655/zhicai-releases-/releases/tag/v3.0.4-rc1) |
 
 ### 应用内 OTA 清单地址 (Endpoints)
@@ -66,7 +66,7 @@
 ## 系统要求与安装说明
 
 - **最低系统要求**：Android 8.0（API 26）及以上，推荐 Android 11+。
-- **覆盖升级保护**：直接覆盖安装新版即可，**无需卸载旧版**，本地 Room 账本、加密备份设置、DataStore 与 Android Keystore 中的 AI 配置均完整保留。
+- **覆盖升级保护**：请先导出加密备份，校验通过后覆盖安装。升级沿用现有账本和配置。若系统提示签名冲突，请停止安装并保留原应用。
 - **首次应用内更新权限**：在 vivo（OriginOS）/ 小米（HyperOS）等设备上首次通过应用内更新安装时，系统会引导开启「允许此来源安装应用」，授权后点击系统安装确认即可。
 - 详细图文说明与排查步骤请见 [docs/USER_GUIDE.md](docs/USER_GUIDE.md)。
 
